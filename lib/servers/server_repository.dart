@@ -111,15 +111,22 @@ class ServerRepository {
     await _saveRaw(encrypted);
   }
 
+  /// [loadServers], but fails if the key store can't be read. An edit that
+  /// starts from a wrongly empty list would overwrite every saved server.
+  Future<List<ServerConfig>> _loadForEdit() async {
+    await _getMasterKey();
+    return loadServers();
+  }
+
   Future<ServerConfig> addServer(ServerConfig server) async {
-    final servers = await loadServers();
+    final servers = await _loadForEdit();
     servers.add(server);
     await saveServers(servers);
     return server;
   }
 
   Future<ServerConfig> updateServer(String id, ServerConfig updated) async {
-    final servers = await loadServers();
+    final servers = await _loadForEdit();
     final idx = servers.indexWhere((s) => s.id == id);
     if (idx == -1) throw StateError('Server not found');
     servers[idx] = updated;
@@ -128,7 +135,7 @@ class ServerRepository {
   }
 
   Future<void> deleteServer(String id) async {
-    final servers = await loadServers();
+    final servers = await _loadForEdit();
     servers.removeWhere((s) => s.id == id);
     await saveServers(servers);
     final active = await getActiveServerId();

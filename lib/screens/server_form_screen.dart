@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart' show DioException;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../servers/protocol_info.dart';
@@ -162,6 +163,12 @@ class _ServerFormScreenState extends ConsumerState<ServerFormScreen> {
       }
       if (!mounted) return;
       widget.onDone(config.id);
+    } on PlatformException catch (e) {
+      // The system's key store is locked, missing, or access was denied.
+      if (mounted) {
+        setState(() => _errorText = 'Could not save: your system\'s password store is not available. Unlock it and '
+            'try again. (${e.message ?? e.code})');
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }

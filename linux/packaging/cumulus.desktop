@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Cumulus
+Comment=File manager for cloud storage, SFTP, FTP and WebDAV
+Exec=cumulus
+Icon=cumulus
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=S3;R2;SFTP;FTP;WebDAV;
+StartupWMClass=com.cumulus.cumulus_desktop
