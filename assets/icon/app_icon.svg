@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="tile"><rect width="1024" height="1024" rx="230"/></clipPath>
+    <linearGradient id="light" x1="0.2" y1="0" x2="0.75" y2="1">
+      <stop offset="0" stop-color="#FFEBCB"/>
+      <stop offset="0.55" stop-color="#FFEBCB" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#FFEBCB" stop-opacity="0.1"/>
+    </linearGradient>
+    <filter id="wide" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="58"/></filter>
+    <filter id="near" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="1024" height="1024" fill="#08080A"/>
+    <circle cx="512" cy="524" r="384" fill="url(#light)" opacity="0.6" filter="url(#wide)"/>
+    <circle cx="512" cy="524" r="380" fill="url(#light)" opacity="0.85" filter="url(#near)"/>
+    <circle cx="512" cy="524" r="374" fill="#050506" stroke="url(#light)" stroke-width="7"/>
+  </g>
+  <rect x="3" y="3" width="1018" height="1018" rx="227" fill="none" stroke="#FFF" stroke-opacity="0.12" stroke-width="6"/>
+  <path fill="#FAFAFA" d="M370 660a98 98 0 0 1-14-195 142 142 0 0 1 272-42 121 121 0 0 1 30 237z"/>
+</svg>

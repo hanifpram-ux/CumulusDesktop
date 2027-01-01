@@ -45,7 +45,12 @@ Cumulus is an independent project and is not affiliated with FileZilla or any of
 
 ## Getting started
 
-There are no prebuilt downloads yet, so build it with the [Flutter SDK](https://docs.flutter.dev/get-started/install)
+**Windows (64-bit):** download `Cumulus-windows-x64.zip` from the
+[latest release](https://github.com/hanifpram-ux/CumulusDesktop/releases/latest), extract it, and run
+`cumulus_desktop.exe` in the `Cumulus` folder. No installation needed. The app is not code-signed yet, so Windows
+SmartScreen may show a warning the first time.
+
+**macOS, or building it yourself:** use the [Flutter SDK](https://docs.flutter.dev/get-started/install)
 (Dart 3.12.2 or newer) and your platform's desktop toolchain:
 
 ```
