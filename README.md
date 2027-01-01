@@ -10,14 +10,16 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases/latest/download/Cumulus-windows-x64.zip"><img src="docs/download-windows.png" width="280" alt="Download for Windows"></a><br>
-  <sub>Free. 64-bit portable ZIP: extract it and run <code>cumulus_desktop.exe</code>. <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases">All releases</a></sub>
+  <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases/latest/download/Cumulus-windows-x64.zip"><img src="docs/download-windows.png" width="250" alt="Download for Windows"></a>
+  <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases/latest/download/Cumulus-macos.zip"><img src="docs/download-macos.png" width="250" alt="Download for macOS"></a>
+  <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases/latest/download/Cumulus-linux-x64.deb"><img src="docs/download-linux.png" width="250" alt="Download for Linux"></a><br>
+  <sub>Free. Linux: the button is a <code>.deb</code> for Ubuntu and Debian, or get the <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases/latest/download/Cumulus-linux-x64.tar.gz">portable .tar.gz</a>. <a href="#getting-started">How to install</a> · <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases">All releases</a></sub>
 </p>
 
-Cumulus is a desktop file manager for Windows and macOS, built with Flutter. Connect a bucket or server, drag your files in,
+Cumulus is a desktop file manager for Windows, macOS and Linux, built with Flutter. Connect a bucket or server, drag your files in,
 and manage everything with tabs, keyboard shortcuts and a command palette.
 
-> **Bahasa Indonesia:** Cumulus adalah file manager desktop untuk Cloudflare R2, Amazon S3, Backblaze B2, Google
+> **Bahasa Indonesia:** Cumulus adalah file manager desktop (Windows, macOS, dan Linux) untuk Cloudflare R2, Amazon S3, Backblaze B2, Google
 > Cloud Storage, SFTP, FTP/FTPS, WebDAV, dan lainnya. Cocok sebagai alternatif jika Anda mencari pengganti FileZilla Pro atau
 > aplikasi berbayar sejenis untuk mengelola cloud storage dan hosting.
 
@@ -58,13 +60,29 @@ Cumulus is an independent project and is not affiliated with FileZilla or any of
 `cumulus_desktop.exe` in the `Cumulus` folder. No installation needed. The app is not code-signed yet, so Windows
 SmartScreen may show a warning the first time.
 
-**macOS, or building it yourself:** use the [Flutter SDK](https://docs.flutter.dev/get-started/install)
+**macOS (10.15 or newer, Apple Silicon and Intel):** download `Cumulus-macos.zip` from the
+[latest release](https://github.com/hanifpram-ux/CumulusDesktop/releases/latest), extract it, and move `Cumulus.app`
+to Applications. The app is not notarized by Apple yet, so macOS blocks it the first time. Open it once, then go to
+**System Settings > Privacy & Security** and choose **Open Anyway**.
+
+**Ubuntu 22.04+ and Debian 12+ (64-bit):** download `Cumulus-linux-x64.deb` and install it. Cumulus then appears in
+your applications menu.
+
+```
+sudo apt install ./Cumulus-linux-x64.deb
+```
+
+**Other Linux distributions (64-bit):** extract `Cumulus-linux-x64.tar.gz` and run `cumulus_desktop`. It needs GTK 3,
+libsecret, `zenity` or `kdialog` for file dialogs, and a password store such as GNOME Keyring or KWallet.
+
+**Building it yourself:** use the [Flutter SDK](https://docs.flutter.dev/get-started/install)
 (Dart 3.12.2 or newer) and your platform's desktop toolchain:
 
 ```
 flutter pub get
 flutter build windows --release   # on Windows
 flutter build macos --release     # on macOS
+flutter build linux --release     # on Linux
 ```
 
 Open the app, choose your provider, enter your access keys and bucket (or the address and login of your server),
