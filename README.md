@@ -5,8 +5,8 @@
 <h1 align="center">Cumulus Desktop</h1>
 
 <p align="center">
-  <b>Your cloud buckets, as easy to use as a folder on your computer.</b><br>
-  An alternative to FileZilla Pro and similar paid apps for S3-compatible storage and WebDAV.
+  <b>Your cloud buckets and servers, as easy to use as a folder on your computer.</b><br>
+  An alternative to FileZilla Pro and similar paid apps for S3-compatible storage, SFTP, FTP and WebDAV.
 </p>
 
 <p align="center">
@@ -14,17 +14,19 @@
   <sub>Free. 64-bit portable ZIP: extract it and run <code>cumulus_desktop.exe</code>. <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases">All releases</a></sub>
 </p>
 
-Cumulus is a desktop file manager for Windows and macOS, built with Flutter. Connect a bucket, drag your files in,
+Cumulus is a desktop file manager for Windows and macOS, built with Flutter. Connect a bucket or server, drag your files in,
 and manage everything with tabs, keyboard shortcuts and a command palette.
 
 > **Bahasa Indonesia:** Cumulus adalah file manager desktop untuk Cloudflare R2, Amazon S3, Backblaze B2, Google
-> Cloud Storage, WebDAV, dan lainnya. Cocok sebagai alternatif jika Anda mencari pengganti FileZilla Pro atau
-> aplikasi berbayar sejenis untuk mengelola cloud storage. Catatan: FTP dan SFTP belum didukung.
+> Cloud Storage, SFTP, FTP/FTPS, WebDAV, dan lainnya. Cocok sebagai alternatif jika Anda mencari pengganti FileZilla Pro atau
+> aplikasi berbayar sejenis untuk mengelola cloud storage dan hosting.
 
 ## Why Cumulus?
 
-- **One app for many providers.** Cloudflare R2, Amazon S3, Backblaze B2, Google Cloud Storage, Wasabi,
+- **One app for many providers.** SFTP, FTP and FTPS servers, Cloudflare R2, Amazon S3, Backblaze B2, Google Cloud Storage, Wasabi,
   DigitalOcean Spaces, MinIO, any other S3-compatible service, and WebDAV.
+- **Checks who it is talking to.** The first time you connect to an SFTP server, or to an FTPS server whose
+  certificate your system does not trust, Cumulus shows its fingerprint and asks. It warns you if it ever changes.
 - **Built for big batches.** Run up to 50 uploads and 50 downloads in parallel. Large S3 uploads are split into parts.
 - **Handles bad connections.** Stalled transfers are detected, temporary failures are retried, and interrupted
   downloads resume where they stopped when the server supports it.
@@ -39,11 +41,12 @@ and manage everything with tabs, keyboard shortcuts and a command palette.
 | You need | Cumulus |
 |---|---|
 | S3-compatible storage (R2, S3, B2, GCS, Wasabi, Spaces, MinIO) | Yes |
+| SFTP, with a password or a private key | Yes |
+| FTP and FTPS (explicit or implicit) | Yes, see [FTPS limits](#ftps-limits) |
 | WebDAV | Yes |
 | Tabs, drag and drop, command palette, batch rename | Yes |
 | Image and text preview | Yes |
 | AI assistant access through MCP | Yes |
-| FTP, FTPS or SFTP | No, use a client such as FileZilla |
 | Google Drive, Dropbox or OneDrive | No |
 
 Cumulus is an independent project and is not affiliated with FileZilla or any of the storage providers listed here.
@@ -64,7 +67,18 @@ flutter build windows --release   # on Windows
 flutter build macos --release     # on macOS
 ```
 
-Open the app, choose your provider, enter your access keys and bucket (or WebDAV URL), and connect.
+Open the app, choose your provider, enter your access keys and bucket (or the address and login of your server),
+and connect. **Test Connection** checks the details before you save them.
+
+### FTPS limits
+
+If your server offers SFTP, prefer it. Some FTPS servers will not work with Cumulus yet:
+
+- Servers that require the data connection to reuse the TLS session. This is the default in FileZilla Server and in
+  some vsftpd and ProFTPD setups.
+- Servers that insist on a TLS "close notify" message at the end of an upload.
+
+Plain FTP sends your password and files unencrypted. Cumulus only uses it if you choose it.
 
 ## Uploading
 

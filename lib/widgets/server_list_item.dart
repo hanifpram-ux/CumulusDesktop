@@ -22,7 +22,7 @@ class ServerListItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final info = ProtocolRegistry.infoFor(server.protocol);
     final bucket = server.field('bucket');
-    final host = server.field('serverUrl');
+    final host = server.field('serverUrl') + server.field('host');
     final detailParts = [
       info.name,
       if (bucket.isNotEmpty) bucket,

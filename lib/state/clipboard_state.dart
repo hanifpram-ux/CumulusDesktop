@@ -34,11 +34,20 @@ class PasteResult {
 typedef ConflictResolver = Future<ConflictResolution?> Function(String conflictingKey, bool isFolder);
 
 class _QueueEntry {
-  _QueueEntry({required this.srcKey, required this.destKey, required this.isFolder, required this.topLevelKey});
+  _QueueEntry({
+    required this.srcKey,
+    required this.destKey,
+    required this.isFolder,
+    required this.topLevelKey,
+    this.moveWhole = false,
+  });
   final String srcKey;
   String destKey;
   final bool isFolder;
   final String topLevelKey;
+
+  /// The folder is renamed as one item instead of file by file.
+  final bool moveWhole;
 }
 
 /// Port of clipboard.js: copy/cut state plus the full paste orchestration
@@ -106,6 +115,11 @@ class ClipboardNotifier extends Notifier<ClipboardData> {
         if (isTrueNesting) {
           throw StateError('Cannot move folder into itself');
         }
+        if (state.mode == ClipboardMode.cut && client.hasRealFolders) {
+          // Moves everything inside in one step, including empty subfolders.
+          queue.add(_QueueEntry(srcKey: item.key, destKey: destKey, isFolder: true, topLevelKey: item.key, moveWhole: true));
+          continue;
+        }
         final childKeys = await _listFolderContentsRecursive(client, item.key);
         queue.add(_QueueEntry(srcKey: item.key, destKey: destKey, isFolder: true, topLevelKey: item.key));
         for (final childKey in childKeys) {
@@ -160,7 +174,8 @@ class ClipboardNotifier extends Notifier<ClipboardData> {
           final newKey = item.isFolder ? '$parent${resolution.newName}/' : '$parent${resolution.newName}';
           renamedTopLevel[item.key] = newKey;
         case ConflictAction.replace:
-          if (item.isFolder) replacedTopLevel.add(item.key);
+          // Servers with real folders refuse to replace an existing file.
+          if (item.isFolder || (client.hasRealFolders && destKey != item.key)) replacedTopLevel.add(item.key);
       }
     }
 
@@ -176,6 +191,16 @@ class ClipboardNotifier extends Notifier<ClipboardData> {
     for (final topLevelKey in replacedTopLevel) {
       final destKey = computeDestinationKey(topLevelKey, state.sourcePrefix, destPrefix);
       try {
+        // Replacing a folder with itself must not empty it first.
+        if (destKey == topLevelKey) continue;
+        if (client.hasRealFolders) {
+          if (destKey.endsWith('/')) {
+            await client.deleteFolderTree(destKey);
+          } else {
+            await client.deleteObject(destKey);
+          }
+          continue;
+        }
         final existingChildKeys = await _listFolderContentsRecursive(client, destKey);
         for (final childKey in existingChildKeys) {
           try {
@@ -196,7 +221,9 @@ class ClipboardNotifier extends Notifier<ClipboardData> {
 
     for (final entry in queue) {
       try {
-        if (entry.isFolder) {
+        if (entry.moveWhole) {
+          await client.renameObject(entry.srcKey, entry.destKey);
+        } else if (entry.isFolder) {
           await client.createFolder(entry.destKey);
         } else if (mode == ClipboardMode.cut) {
           await client.renameObject(entry.srcKey, entry.destKey);
@@ -213,7 +240,7 @@ class ClipboardNotifier extends Notifier<ClipboardData> {
 
     if (mode == ClipboardMode.cut && succeeded > 0) {
       for (final item in state.items) {
-        if (item.isFolder && !skippedTopLevel.contains(item.key) && !topLevelFailed.contains(item.key)) {
+        if (item.isFolder && !client.hasRealFolders && !skippedTopLevel.contains(item.key) && !topLevelFailed.contains(item.key)) {
           try {
             await client.deleteObject(item.key);
           } catch (_) {

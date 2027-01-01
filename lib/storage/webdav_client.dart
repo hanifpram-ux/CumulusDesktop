@@ -67,11 +67,35 @@ class WebDavClient extends StorageClient {
   }
 
   @override
+  bool get hasRealFolders => true;
+
+  /// DELETE on a collection removes everything inside it.
+  @override
+  Future<int> deleteFolderTree(String prefix) async {
+    await deleteObject(prefix);
+    return 1;
+  }
+
+  @override
   Future<ListObjectsResult> listObjects({
     String prefix = '',
     String delimiter = '/',
     String? continuationToken,
   }) async {
+    if (delimiter.isNotEmpty) return _listFolder(prefix);
+    // An empty delimiter asks for every file below the prefix. Servers may
+    // refuse "Depth: infinity", so walk the tree one folder at a time.
+    final files = <StorageFile>[];
+    final pending = [prefix];
+    while (pending.isNotEmpty) {
+      final result = await _listFolder(pending.removeLast());
+      files.addAll(result.files);
+      pending.addAll(result.folders);
+    }
+    return ListObjectsResult(folders: const [], files: files, isTruncated: false);
+  }
+
+  Future<ListObjectsResult> _listFolder(String prefix) async {
     const body = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:allprop/></d:propfind>';
     final resp = await _dio.requestUri<List<int>>(
       Uri.parse(_fullUrl(prefix)),

@@ -547,6 +547,8 @@ class FileActions {
         return;
       }
       try {
+        // Servers with real folders refuse to replace an existing item.
+        if (overwrite && client.hasRealFolders && await _exists(dest)) await client.deleteObject(dest);
         if (move) {
           await client.renameObject(src, dest);
         } else {
@@ -564,12 +566,21 @@ class FileActions {
         if (key.endsWith('/')) {
           if (destPrefix.startsWith(key)) throw StateError('Cannot $verb folder "${nameOf(key)}" into itself');
           final destFolder = '$destPrefix${nameOf(key)}/';
+          if (destFolder == key) {
+            skipped++;
+            continue;
+          }
+          if (move && client.hasRealFolders && !await _exists(destFolder)) {
+            await one(key, destFolder);
+            continue;
+          }
           await client.createFolder(destFolder);
           final failedBefore = failed;
+          final skippedBefore = skipped;
           for (final child in await expandToFileKeys([key])) {
             await one(child, destFolder + child.substring(key.length));
           }
-          if (move && failed == failedBefore) {
+          if (move && failed == failedBefore && skipped == skippedBefore) {
             try {
               await client.deleteObject(key);
             } catch (_) {

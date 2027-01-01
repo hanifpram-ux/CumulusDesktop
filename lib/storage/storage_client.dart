@@ -61,6 +61,19 @@ abstract class StorageClient {
   /// "Uploads" parallel setting.
   final TransferSlots uploadSlots = TransferSlots(20);
 
+  /// Whether folders exist on the server in their own right (WebDAV, SFTP,
+  /// FTP) instead of being prefixes of object keys (S3). Such servers rename a
+  /// folder in one step with [renameObject] and delete it with
+  /// [deleteFolderTree].
+  bool get hasRealFolders => false;
+
+  /// Deletes a folder with all its contents and returns how many items were
+  /// removed. Only for clients with [hasRealFolders].
+  Future<int> deleteFolderTree(String prefix) => throw UnsupportedError('deleteFolderTree');
+
+  /// Closes open connections. The client reconnects if it is used again.
+  Future<void> close() async {}
+
   Future<bool> testConnection();
 
   Future<ListObjectsResult> listObjects({

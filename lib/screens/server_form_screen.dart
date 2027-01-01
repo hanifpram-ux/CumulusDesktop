@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart' show DioException;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,8 +8,13 @@ import '../servers/protocol_info.dart';
 import '../servers/server_config.dart';
 import '../servers/server_providers.dart';
 import '../servers/server_repository.dart';
+import '../storage/storage_client_factory.dart';
+import '../storage/storage_models.dart';
+import '../storage/tree_storage_client.dart' show StorageOperationException;
+import '../storage/trusted_hosts.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_button.dart';
+import '../widgets/host_trust_dialog.dart';
 import '../widgets/labeled_field.dart';
 
 /// Add/edit server form. Mirrors manager.js's setupFormForProtocol / getSetupFormValues
@@ -99,14 +107,44 @@ class _ServerFormScreenState extends ConsumerState<ServerFormScreen> {
       _successText = null;
     });
 
-    // Storage client wiring lands in stage 3; for now this just validates the
-    // form and unblocks Save so the server-management flow is usable end to end.
-    await Future<void>.delayed(const Duration(milliseconds: 300));
+    String? error;
+    final client = createStorageClient(config);
+    try {
+      // Asked at most twice: accepting the server's identity is followed by
+      // one more attempt, which then also checks the login.
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          await client.testConnection();
+          error = null;
+          break;
+        } on HostTrustException catch (e) {
+          error = 'Not connected: the server\'s identity was not accepted.';
+          if (!mounted || !await showHostTrustDialog(context, e)) break;
+          await const TrustedHosts().trust(e);
+        }
+      }
+    } on StorageOperationException catch (e) {
+      error = e.toString();
+    } on StorageException catch (e) {
+      error = switch (e.statusCode) {
+        401 || 403 => 'The server refused access (${e.statusCode}). Check the credentials.',
+        404 => 'Not found (404). Check the address${config.protocol.isS3Family ? ' and bucket name' : ''}.',
+        _ => 'The server answered with an error (${e.statusCode}).',
+      };
+    } on DioException {
+      error = 'Could not reach the server. Check the address and your internet connection.';
+    } catch (e) {
+      error = e.toString();
+    } finally {
+      unawaited(client.close());
+    }
 
+    if (!mounted) return;
     setState(() {
       _testing = false;
-      _testPassed = true;
-      _successText = 'Form looks valid. Live connection testing arrives in the next build stage.';
+      _testPassed = error == null;
+      _errorText = error;
+      _successText = error == null ? 'Connected successfully.' : null;
     });
   }
 

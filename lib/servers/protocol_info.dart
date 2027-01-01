@@ -9,7 +9,9 @@ enum StorageProtocol {
   doSpaces('do-spaces'),
   minio('minio'),
   s3Compatible('s3-compatible'),
-  webdav('webdav');
+  webdav('webdav'),
+  sftp('sftp'),
+  ftp('ftp');
 
   const StorageProtocol(this.id);
   final String id;
@@ -21,10 +23,10 @@ enum StorageProtocol {
     );
   }
 
-  bool get isS3Family => this != StorageProtocol.webdav;
+  bool get isS3Family => !const {webdav, sftp, ftp}.contains(this);
 }
 
-enum FieldType { text, password }
+enum FieldType { text, password, filePath, choice }
 
 class FieldConfig {
   const FieldConfig({
@@ -33,6 +35,8 @@ class FieldConfig {
     required this.placeholder,
     required this.required,
     this.hint,
+    this.choices = const {},
+    this.choiceWarnings = const {},
   });
 
   final String label;
@@ -40,6 +44,12 @@ class FieldConfig {
   final String placeholder;
   final bool required;
   final String? hint;
+
+  /// For [FieldType.choice]: stored value to label. The first is the default.
+  final Map<String, String> choices;
+
+  /// Warning to show under the field while a given choice is selected.
+  final Map<String, String> choiceWarnings;
 }
 
 class ProtocolInfo {
@@ -126,6 +136,20 @@ class ProtocolRegistry {
       fields: ['serverUrl', 'username', 'password', 'basePath', 'customDomain'],
       category: 'webdav',
     ),
+    StorageProtocol.sftp: ProtocolInfo(
+      name: 'SFTP',
+      iconLabel: 'SF',
+      iconColor: Color(0xFF14B8A6),
+      fields: ['host', 'port', 'username', 'password', 'privateKeyPath', 'passphrase', 'remotePath', 'customDomain'],
+      category: 'sftp',
+    ),
+    StorageProtocol.ftp: ProtocolInfo(
+      name: 'FTP / FTPS',
+      iconLabel: 'FT',
+      iconColor: Color(0xFF6366F1),
+      fields: ['host', 'port', 'ftpSecurity', 'username', 'password', 'remotePath', 'customDomain'],
+      category: 'ftp',
+    ),
   };
 
   static ProtocolInfo infoFor(StorageProtocol protocol) =>
@@ -141,6 +165,8 @@ class ProtocolRegistry {
     (protocol: StorageProtocol.minio, group: 'Object Storage'),
     (protocol: StorageProtocol.s3Compatible, group: 'Object Storage'),
     (protocol: StorageProtocol.webdav, group: 'Other'),
+    (protocol: StorageProtocol.sftp, group: 'Other'),
+    (protocol: StorageProtocol.ftp, group: 'Other'),
   ];
 
   static const Map<String, FieldConfig> fieldConfig = {
@@ -213,6 +239,54 @@ class ProtocolRegistry {
       placeholder: '/',
       required: false,
       hint: 'Root path on the server',
+    ),
+    'host': FieldConfig(
+      label: 'Host',
+      type: FieldType.text,
+      placeholder: 'server.example.com',
+      required: true,
+    ),
+    'port': FieldConfig(
+      label: 'Port',
+      type: FieldType.text,
+      placeholder: 'Default',
+      required: false,
+      hint: 'Leave blank for the default (SFTP 22, FTP 21, implicit FTPS 990)',
+    ),
+    'privateKeyPath': FieldConfig(
+      label: 'Private Key File (Optional)',
+      type: FieldType.filePath,
+      placeholder: 'For key-based login',
+      required: false,
+      hint: 'OpenSSH or PEM format. Convert PuTTY .ppk keys with PuTTYgen first.',
+    ),
+    'passphrase': FieldConfig(
+      label: 'Key Passphrase',
+      type: FieldType.password,
+      placeholder: 'Only if the key file has one',
+      required: false,
+    ),
+    'ftpSecurity': FieldConfig(
+      label: 'Encryption',
+      type: FieldType.choice,
+      placeholder: '',
+      required: true,
+      choices: {
+        'explicit': 'FTPS, explicit TLS (recommended)',
+        'implicit': 'FTPS, implicit TLS',
+        'plain': 'Plain FTP, not encrypted',
+      },
+      choiceWarnings: {
+        'plain': 'Your password and files are sent unencrypted and can be read by others on the network. '
+            'Use it only if the server offers nothing else.',
+      },
+    ),
+    'remotePath': FieldConfig(
+      label: 'Remote Folder (Optional)',
+      type: FieldType.text,
+      placeholder: '/var/www',
+      required: false,
+      hint: 'Leave blank to open the login folder',
     ),
   };
 }

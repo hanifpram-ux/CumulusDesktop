@@ -23,6 +23,10 @@ class FileOperations {
   /// [newPrefix]. Individual failures are collected rather than aborting the
   /// whole batch, mirroring the original's per-item try/catch + log.
   Future<RenameFolderResult> renameFolderRecursive(String oldPrefix, String newPrefix) async {
+    if (client.hasRealFolders) {
+      await client.renameObject(oldPrefix, newPrefix);
+      return const RenameFolderResult(renamedCount: 1, totalCount: 1, failedKeys: []);
+    }
     final allKeys = await _listAllKeysRecursive(oldPrefix);
     var renamed = 0;
     final failures = <String>[];
@@ -41,7 +45,9 @@ class FileOperations {
   /// Deletes every object under [prefix] plus the folder marker itself.
   /// Per-item errors are swallowed (matching the original's bare try/catch{}),
   /// since a partially-deleted folder should still report how many succeeded.
+  /// On servers with real folders, errors are reported instead.
   Future<int> deleteFolderRecursive(String prefix) async {
+    if (client.hasRealFolders) return client.deleteFolderTree(prefix);
     final allKeys = await _listAllKeysRecursive(prefix);
     allKeys.add(prefix);
 

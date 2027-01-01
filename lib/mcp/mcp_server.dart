@@ -235,8 +235,8 @@ class McpServerNotifier extends Notifier<McpServerState> {
           'capabilities': {
             'tools': {'listChanged': false},
           },
-          'serverInfo': {'name': 'cumulus', 'title': 'Cumulus Desktop', 'version': '1.0.0'},
-          'instructions': 'Cumulus is a desktop file manager for S3-compatible and WebDAV storage. These tools act on '
+          'serverInfo': {'name': 'cumulus', 'title': 'Cumulus Desktop', 'version': '1.1.0'},
+          'instructions': 'Cumulus is a desktop file manager for S3-compatible, WebDAV, SFTP and FTP storage. These tools act on '
               'the server currently connected in the Cumulus window. Paths are relative to the bucket root; folder '
               'paths end with "/". Call get_status first. Uploads/downloads run in the background — poll '
               'transfer_status or pass wait=true. Deleting and overwriting are only possible if the user enabled '
