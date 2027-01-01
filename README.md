@@ -1,0 +1,118 @@
+<p align="center">
+  <img src="macos/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png" width="120" alt="Cumulus icon">
+</p>
+
+<h1 align="center">Cumulus Desktop</h1>
+
+<p align="center">
+  <b>Your cloud buckets, as easy to use as a folder on your computer.</b><br>
+  An alternative to FileZilla Pro and similar paid apps for S3-compatible storage and WebDAV.
+</p>
+
+Cumulus is a desktop file manager for Windows and macOS, built with Flutter. Connect a bucket, drag your files in,
+and manage everything with tabs, keyboard shortcuts and a command palette.
+
+> **Bahasa Indonesia:** Cumulus adalah file manager desktop untuk Cloudflare R2, Amazon S3, Backblaze B2, Google
+> Cloud Storage, WebDAV, dan lainnya. Cocok sebagai alternatif jika Anda mencari pengganti FileZilla Pro atau
+> aplikasi berbayar sejenis untuk mengelola cloud storage. Catatan: FTP dan SFTP belum didukung.
+
+## Why Cumulus?
+
+- **One app for many providers.** Cloudflare R2, Amazon S3, Backblaze B2, Google Cloud Storage, Wasabi,
+  DigitalOcean Spaces, MinIO, any other S3-compatible service, and WebDAV.
+- **Built for big batches.** Run up to 50 uploads and 50 downloads in parallel. Large S3 uploads are split into parts.
+- **Handles bad connections.** Stalled transfers are detected, temporary failures are retried, and interrupted
+  downloads resume where they stopped when the server supports it.
+- **Batch rename.** Find and replace (with regex), numbering, case changes, dates, extensions and more.
+- **Encrypted credentials.** Saved servers are encrypted with AES-256-GCM, and the master key is kept in the
+  operating system's secure storage.
+- **Works with AI assistants.** A built-in, local-only MCP server lets clients such as Claude Code manage your files.
+  Delete and overwrite are off by default.
+
+## Is it the right alternative for you?
+
+| You need | Cumulus |
+|---|---|
+| S3-compatible storage (R2, S3, B2, GCS, Wasabi, Spaces, MinIO) | Yes |
+| WebDAV | Yes |
+| Tabs, drag and drop, command palette, batch rename | Yes |
+| Image and text preview | Yes |
+| AI assistant access through MCP | Yes |
+| FTP, FTPS or SFTP | No, use a client such as FileZilla |
+| Google Drive, Dropbox or OneDrive | No |
+
+Cumulus is an independent project and is not affiliated with FileZilla or any of the storage providers listed here.
+
+## Getting started
+
+There are no prebuilt downloads yet, so build it with the [Flutter SDK](https://docs.flutter.dev/get-started/install)
+(Dart 3.12.2 or newer) and your platform's desktop toolchain:
+
+```
+flutter pub get
+flutter build windows --release   # on Windows
+flutter build macos --release     # on macOS
+```
+
+Open the app, choose your provider, enter your access keys and bucket (or WebDAV URL), and connect.
+
+## Uploading
+
+- **Drag & drop** files and/or folders from Explorer anywhere onto the window to upload into the open folder.
+  Drop onto a folder row/card or a breadcrumb segment to upload straight into that folder.
+- Dropping again while an upload is running adds the files to the same queue.
+- Or use **Upload files** (Ctrl+U) / **Upload folder** (Ctrl+Shift+U).
+
+## Working with files
+
+Click selects, Ctrl+click / Shift+click extends the selection, double-click opens (folders) or previews (files).
+With something selected, the toolbar turns into an action bar (Open, Download, Rename, Copy, Move, Copy link,
+Delete). Right-click anything for a context menu.
+Folders can be opened in **tabs**: middle-click a folder (opens in the background), right-click → "Open in new tab",
+or Ctrl+Enter. Files can be dropped onto a tab to upload into that tab's folder. **Ctrl+K** opens the command palette with every action.
+
+| Shortcut | Action | Shortcut | Action |
+|---|---|---|---|
+| Ctrl+K | Command palette | F2 | Rename |
+| Ctrl+U / Ctrl+Shift+U | Upload files / folder | Del | Delete |
+| Ctrl+Shift+N | New folder | Ctrl+C / Ctrl+X / Ctrl+V | Copy / cut / paste |
+| Ctrl+D | Download selection | Ctrl+L | Copy link(s) |
+| Ctrl+A / Esc | Select all / clear | Enter | Open |
+| ↑ / ↓ (Shift) | Move (extend) selection | Backspace, Alt+↑ | Up one level |
+| F5 / Ctrl+R | Refresh | Ctrl+F | Filter this folder |
+| Ctrl+1 / Ctrl+2 | List / grid view | Ctrl+H | Download history |
+| Ctrl+T | New tab | Ctrl+W | Close tab |
+| Ctrl+Tab / Ctrl+Shift+Tab | Next / previous tab | Ctrl+Enter | Open selected folder in new tab |
+
+## MCP server (AI assistants)
+
+Cumulus includes a [Model Context Protocol](https://modelcontextprotocol.io) server so AI clients can browse,
+search, upload, download, rename, copy/move and (optionally) delete files on the connected server.
+
+1. Click the **MCP** chip in the header and turn on **Enable MCP server**.
+2. Copy the setup snippet for your client from the same dialog, e.g. for Claude Code:
+
+   ```
+   claude mcp add --transport http cumulus http://127.0.0.1:8765/mcp --header "Authorization: Bearer <token>"
+   ```
+
+- Streamable HTTP transport, bound to `127.0.0.1` only, bearer-token protected.
+- Delete and overwrite are **off by default**; enable "Allow delete & overwrite" in the dialog to permit them.
+- Tools act on whichever server is connected in the window, and everything shows up in the transfer panel and
+  activity log. Cumulus must be running.
+
+Tools: `get_status`, `list_servers`, `switch_server`, `list_files`, `search_files`, `open_folder`,
+`create_folder`, `rename`, `move`, `copy`, `delete`, `upload`, `download`, `transfer_status`, `get_public_url`,
+`read_text_file`, `write_text_file`.
+
+## Development
+
+```
+flutter pub get
+flutter test
+flutter run -d windows
+```
+
+## License
+
+Cumulus is licensed under the [GNU General Public License v3.0](LICENSE).

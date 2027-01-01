@@ -1,0 +1,1 @@
+enum BatchRenameScope { selected, current }
