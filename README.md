@@ -9,6 +9,11 @@
   An alternative to FileZilla Pro and similar paid apps for S3-compatible storage and WebDAV.
 </p>
 
+<p align="center">
+  <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases/latest/download/Cumulus-windows-x64.zip"><img src="docs/download-windows.png" width="280" alt="Download for Windows"></a><br>
+  <sub>Free. 64-bit portable ZIP: extract it and run <code>cumulus_desktop.exe</code>. <a href="https://github.com/hanifpram-ux/CumulusDesktop/releases">All releases</a></sub>
+</p>
+
 Cumulus is a desktop file manager for Windows and macOS, built with Flutter. Connect a bucket, drag your files in,
 and manage everything with tabs, keyboard shortcuts and a command palette.
 
